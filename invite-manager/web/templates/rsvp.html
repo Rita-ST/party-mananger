@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{# LESSON: "extends" = template inheritance. Same idea as OOP inheritance:
+   base.html is the parent, this page only fills in the "content" block. #}
+
+{% set headline = {
+  "classic": "You're invited",
+  "party": "Let's party!",
+  "wedding": "Together with joy, we invite you",
+  "restaurant": "Join us at the table",
+}[event.theme] %}
+
+{% block title %}{{ event.title }}{% endblock %}
+
+{% block content %}
+<p class="eyebrow">{{ headline }}</p>
+<h1>{{ event.title }}</h1>
+<p class="when">{{ event.starts_at.strftime("%d.%m.%Y · %H:%M") }}<br>{{ event.venue }}</p>
+{% if event.description %}<p class="desc">{{ event.description }}</p>{% endif %}
+
+<hr>
+
+<p>Hi <strong>{{ inv.guest.name }}</strong>!
+  {% if inv.max_party_size > 1 %}You can come with up to {{ inv.max_party_size - 1 }} more
+  {{ "person" if inv.max_party_size == 2 else "people" }}.{% endif %}</p>
+
+{% if saved %}
+  <div class="notice ok" role="status">Thank you! Your answer was saved. You can change it any time with the same link.</div>
+{% endif %}
+{% if error %}
+  <div class="notice err" role="alert">{{ error }}</div>
+{% endif %}
+
+<form method="post" id="rsvp-form" data-max="{{ inv.max_party_size }}">
+  {# The token goes in a hidden field so the POST proves it's the real guest. #}
+  <input type="hidden" name="token" value="{{ token }}">
+
+  <fieldset class="choices">
+    <legend>Will you come?</legend>
+    {% for value, label in [("accepted", "Yes, I'll be there"), ("maybe", "Maybe"), ("declined", "Sorry, I can't")] %}
+      <label class="choice">
+        <input type="radio" name="status" value="{{ value }}" required
+               {% if inv.status.value == value %}checked{% endif %}>
+        <span>{{ label }}</span>
+      </label>
+    {% endfor %}
+  </fieldset>
+
+  <div id="coming-fields">
+    <label>How many people in total (with you)?
+      <input type="number" name="party_size" min="1" max="{{ inv.max_party_size }}"
+             value="{{ inv.party_size or 1 }}">
+    </label>
+
+    <fieldset>
+      <legend>Special meals <small>(leave 0 if not needed)</small></legend>
+      <div class="diets">
+      {% for d in diets %}
+        <label>{{ d.value.replace("_", " ") | capitalize }}
+          <input type="number" name="diet_{{ d.value }}" min="0" max="{{ inv.max_party_size }}"
+                 value="{{ inv.diets.count(d) }}" class="diet">
+        </label>
+      {% endfor %}
+      </div>
+      <p class="hint" id="diet-hint" hidden>More special meals than people.</p>
+    </fieldset>
+  </div>
+
+  <label>Message for the host <small>(optional)</small>
+    <textarea name="note" maxlength="500" rows="3">{{ inv.note }}</textarea>
+  </label>
+
+  <button type="submit">Send my answer</button>
+</form>
+{% endblock %}
