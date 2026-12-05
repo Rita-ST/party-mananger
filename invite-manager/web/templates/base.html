@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">  {# private pages: Google must not index them #}
+  <title>{% block title %}Invitations{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+{# The theme is just a CSS class. Each class changes colours/fonts in style.css #}
+<body class="theme-{{ event.theme if event else 'classic' }}">
+  <main class="card">
+    {% block content %}{% endblock %}
+  </main>
+  <script src="/static/rsvp.js" defer></script>
+</body>
+</html>
